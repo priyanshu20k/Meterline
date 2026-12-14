@@ -26,3 +26,18 @@
 **Stuck on:** Making sure Oxlint and Vitest pass cleanly with the new engine modules.
 
 **Tomorrow:** Add Zod intake validation (`src/lib/intakeSchema.js`), intake tests, and the Express backend (`server.js` + `server/`).
+
+---
+
+## Day 3
+2026-12-14
+
+**Hours worked:** 3
+
+**Shipped today:** Added Zod workload intake validation (`src/lib/intakeSchema.js`), intake schema unit tests (`tests/intakeValidation.test.js`), Express backend (`server.js` with `server/intake.js`, `server/storage.js`, `server/email.js`, and `server/ogCard.js`), and documented the LLM extraction prompt in `PROMPTS.md`.
+
+**Learned:** Validating structured LLM extraction output with Zod before passing workloads into the deterministic cost engine prevents malformed model names or negative token counts from breaking downstream math.
+
+**Stuck on:** Keeping server modules clean under Oxlint while wiring Postgres fallback storage and OG card generation.
+
+**Tomorrow:** Build the React UI components and dashboard layout to connect the intake flow to the deterministic cost breakdown.
