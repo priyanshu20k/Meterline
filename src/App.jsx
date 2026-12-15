@@ -1,122 +1,285 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Header } from './components/Header.jsx';
+import { IntakeSection } from './components/IntakeSection.jsx';
+import { ResultsView } from './components/ResultsView.jsx';
+import { MethodologyAndPricing } from './components/MethodologyAndPricing.jsx';
+import { calculateAuditReport } from './lib/costEngine.js';
 
-function App() {
-  const [count, setCount] = useState(0)
+const STORAGE_KEY = 'tokenaudit_workload_lines_v1';
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+const DEFAULT_WORKLOAD_LINES = [
+  {
+    id: 'default_support_chat',
+    label: 'Customer Support Bot',
+    provider: 'openai',
+    modelId: 'openai:gpt-4o',
+    requestsPerMonth: 40_000,
+    avgInputTokens: 2400,
+    avgOutputTokens: 380,
+    taskType: 'chat',
+    qualityRequirement: 'good_enough',
+    repeatedPrefixShare: 0.65,
+    batchableShare: 0,
+  },
+  {
+    id: 'default_ticket_tagging',
+    label: 'Nightly Ticket Tagging Job',
+    provider: 'openai',
+    modelId: 'openai:gpt-4o',
+    requestsPerMonth: 200_000,
+    avgInputTokens: 550,
+    avgOutputTokens: 60,
+    taskType: 'classification_extraction',
+    qualityRequirement: 'cheapest_that_works',
+    repeatedPrefixShare: 0.3,
+    batchableShare: 1.0,
+  },
+];
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function loadSavedLines() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_WORKLOAD_LINES;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch {
+    // ignore storage failures
+  }
+  return DEFAULT_WORKLOAD_LINES;
 }
 
-export default App
+function getReportIdFromPath() {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.pathname.match(/^\/r\/([A-Za-z0-9_-]{6,32})$/);
+  return match ? match[1] : null;
+}
+
+export default function App() {
+  const [sharedReportId, setSharedReportId] = useState(() => getReportIdFromPath());
+  const [sharedReport, setSharedReport] = useState(null);
+  const [sharedLoading, setSharedLoading] = useState(() => Boolean(getReportIdFromPath()));
+  const [sharedError, setSharedError] = useState(null);
+
+  const [lines, setLines] = useState(() => loadSavedLines());
+  const [hasPendingReview, setHasPendingReview] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+
+  const [savedPublicId, setSavedPublicId] = useState(null);
+  const [savedPublicUrl, setSavedPublicUrl] = useState(null);
+
+  const resultsRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+    } catch {
+      // ignore quota errors
+    }
+  }, [lines]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const nextId = getReportIdFromPath();
+      setSharedReportId(nextId);
+      if (!nextId) {
+        setSharedReport(null);
+        setSharedError(null);
+        setSharedLoading(false);
+      } else {
+        setSharedLoading(true);
+        setSharedError(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!sharedReportId) return;
+    let active = true;
+
+    fetch(`/api/reports/${encodeURIComponent(sharedReportId)}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error('This shared report could not be found or has expired.');
+        }
+        return await res.json();
+      })
+      .then((data) => {
+        if (!active) return;
+        setSharedReport(data);
+        setSharedLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setSharedError(err instanceof Error ? err.message : 'Failed to load shared report.');
+        setSharedLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [sharedReportId]);
+
+  const calculatedReport = useMemo(() => {
+    if (!showResults) return null;
+    return calculateAuditReport(lines);
+  }, [lines, showResults]);
+
+  const handleChangeLines = (nextLines) => {
+    setLines(nextLines);
+    setSavedPublicId(null);
+    setSavedPublicUrl(null);
+  };
+
+  const handleCalculate = () => {
+    setHasPendingReview(false);
+    setShowResults(true);
+    setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
+  const handleResetDefaults = () => {
+    setLines(DEFAULT_WORKLOAD_LINES);
+    setHasPendingReview(false);
+    setSavedPublicId(null);
+    setSavedPublicUrl(null);
+  };
+
+  const handleEnsurePublicReport = async () => {
+    if (sharedReport) {
+      return {
+        id: sharedReport.id,
+        publicUrl: `${window.location.origin}/r/${sharedReport.id}`,
+      };
+    }
+    if (savedPublicId && savedPublicUrl) {
+      return { id: savedPublicId, publicUrl: savedPublicUrl };
+    }
+    try {
+      const res = await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lines }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      setSavedPublicId(data.id);
+      setSavedPublicUrl(data.publicUrl);
+      return { id: data.id, publicUrl: data.publicUrl };
+    } catch {
+      return null;
+    }
+  };
+
+  const navigateHome = () => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
+    }
+    setSharedReportId(null);
+    setSharedReport(null);
+    setSharedError(null);
+    setSharedLoading(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const jumpToCalculator = () => {
+    if (sharedReportId) {
+      navigateHome();
+      setTimeout(() => {
+        document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    } else {
+      document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const cloneSharedWorkload = () => {
+    if (!sharedReport) return;
+    setLines(sharedReport.workloadLines);
+    setHasPendingReview(false);
+    setShowResults(true);
+    setSavedPublicId(null);
+    setSavedPublicUrl(null);
+    navigateHome();
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
+      <Header
+        onNavigateHome={navigateHome}
+        onJumpToCalculator={jumpToCalculator}
+        isSharedView={Boolean(sharedReportId)}
+      />
+
+      <main className="flex-1">
+        {sharedReportId ? (
+          <div className="pt-10">
+            {sharedLoading ? (
+              <div className="max-w-4xl mx-auto px-4 py-20 text-center">
+                <p className="text-sm font-medium text-slate-600">
+                  Loading public TokenAudit report...
+                </p>
+              </div>
+            ) : sharedError || !sharedReport ? (
+              <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+                <h1 className="font-display text-2xl font-bold text-slate-900">
+                  Report not found
+                </h1>
+                <p className="text-sm text-slate-600">
+                  {sharedError || 'This shared report link is invalid or no longer available.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={navigateHome}
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-md hover:bg-slate-800"
+                >
+                  Run a New Cost Audit
+                </button>
+              </div>
+            ) : (
+              <ResultsView
+                lines={sharedReport.workloadLines}
+                report={sharedReport.result}
+                publicReportId={sharedReport.id}
+                publicUrl={`${window.location.origin}/r/${sharedReport.id}`}
+                isSharedMode={true}
+                onEnsurePublicReport={handleEnsurePublicReport}
+                onCloneSharedWorkload={cloneSharedWorkload}
+              />
+            )}
+          </div>
+        ) : (
+          <>
+            <IntakeSection
+              lines={lines}
+              onChangeLines={handleChangeLines}
+              onCalculate={handleCalculate}
+              hasPendingReview={hasPendingReview}
+              onSetPendingReview={setHasPendingReview}
+              onResetDefaults={handleResetDefaults}
+            />
+
+            {showResults && calculatedReport && (
+              <div ref={resultsRef}>
+                <ResultsView
+                  lines={lines}
+                  report={calculatedReport}
+                  publicReportId={savedPublicId}
+                  publicUrl={savedPublicUrl}
+                  isSharedMode={false}
+                  onEnsurePublicReport={handleEnsurePublicReport}
+                />
+              </div>
+            )}
+
+            <MethodologyAndPricing />
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

@@ -346,7 +346,7 @@ async function startServer() {
     app.use(express.static(path.resolve(process.cwd(), 'dist'), { index: false }));
   }
 
-  app.get('*', async (req, res, next) => {
+  app.get('/{*splat}', async (req, res, next) => {
     try {
       const htmlPath = IS_PROD
         ? path.resolve(process.cwd(), 'dist', 'index.html')
@@ -394,7 +394,7 @@ async function startServer() {
   });
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`[TokenAudit] Server running at http://0.0.0.0:${PORT}`);
+    console.log(`[TokenAudit] Server running at http://localhost:${PORT}`);
   });
 }
 
