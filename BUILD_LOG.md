@@ -41,3 +41,11 @@
 **Stuck on:** Keeping server modules clean under Oxlint while wiring Postgres fallback storage and OG card generation.
 
 **Tomorrow:** Build the React UI components and dashboard layout to connect the intake flow to the deterministic cost breakdown.
+
+## Day 4
+2026-12-15
+**Hours worked:** 5
+**Shipped today:** Integrated the React 19 frontend (`Header`, `IntakeSection`, `ResultsView`, `MethodologyAndPricing`) with the Express 5 server on port 3000, updated catch-all routing (`/{*splat}`), configured local `.env` with Gemini API intake, and verified AI workload extraction, cost calculation, shareable `/r/:id` reports, OG PNG previews, and lead capture.
+**Learned:** Express 5 requires named wildcard parameters (`/{*splat}`) instead of bare `*` routes, and Windows browsers reject navigating directly to `0.0.0.0` even when Node binds to `0.0.0.0`.
+**Stuck on:** Resolved initial `GEMINI_API_KEY` fallback and placeholder `DATABASE_URL` connection issues by separating local `.env` preview values from `.env.example`.
+**Tomorrow:** Add `.github/workflows/ci.yml` for automated lint and test checks, connect Postgres and Resend, deploy to Render, and run Lighthouse mobile audits.
