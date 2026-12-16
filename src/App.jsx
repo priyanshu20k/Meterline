@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Header } from './components/Header.jsx';
 import { IntakeSection } from './components/IntakeSection.jsx';
-import { ResultsView } from './components/ResultsView.jsx';
-import { MethodologyAndPricing } from './components/MethodologyAndPricing.jsx';
 import { calculateAuditReport } from './lib/costEngine.js';
+
+const ResultsView = lazy(() =>
+  import('./components/ResultsView.jsx').then((m) => ({ default: m.ResultsView }))
+);
+const MethodologyAndPricing = lazy(() =>
+  import('./components/MethodologyAndPricing.jsx').then((m) => ({
+    default: m.MethodologyAndPricing,
+  }))
+);
 
 const STORAGE_KEY = 'tokenaudit_workload_lines_v1';
 
@@ -241,15 +248,25 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <ResultsView
-                lines={sharedReport.workloadLines}
-                report={sharedReport.result}
-                publicReportId={sharedReport.id}
-                publicUrl={`${window.location.origin}/r/${sharedReport.id}`}
-                isSharedMode={true}
-                onEnsurePublicReport={handleEnsurePublicReport}
-                onCloneSharedWorkload={cloneSharedWorkload}
-              />
+              <Suspense
+                fallback={
+                  <div className="max-w-4xl mx-auto px-4 py-20 text-center">
+                    <p className="text-sm font-medium text-slate-600">
+                      Loading audit breakdown...
+                    </p>
+                  </div>
+                }
+              >
+                <ResultsView
+                  lines={sharedReport.workloadLines}
+                  report={sharedReport.result}
+                  publicReportId={sharedReport.id}
+                  publicUrl={`${window.location.origin}/r/${sharedReport.id}`}
+                  isSharedMode={true}
+                  onEnsurePublicReport={handleEnsurePublicReport}
+                  onCloneSharedWorkload={cloneSharedWorkload}
+                />
+              </Suspense>
             )}
           </div>
         ) : (
@@ -265,21 +282,34 @@ export default function App() {
 
             {showResults && calculatedReport && (
               <div ref={resultsRef}>
-                <ResultsView
-                  lines={lines}
-                  report={calculatedReport}
-                  publicReportId={savedPublicId}
-                  publicUrl={savedPublicUrl}
-                  isSharedMode={false}
-                  onEnsurePublicReport={handleEnsurePublicReport}
-                />
+                <Suspense
+                  fallback={
+                    <div className="max-w-4xl mx-auto px-4 py-12 text-center">
+                      <p className="text-sm font-medium text-slate-600">
+                        Rendering cost breakdown...
+                      </p>
+                    </div>
+                  }
+                >
+                  <ResultsView
+                    lines={lines}
+                    report={calculatedReport}
+                    publicReportId={savedPublicId}
+                    publicUrl={savedPublicUrl}
+                    isSharedMode={false}
+                    onEnsurePublicReport={handleEnsurePublicReport}
+                  />
+                </Suspense>
               </div>
             )}
 
-            <MethodologyAndPricing />
+            <Suspense fallback={null}>
+              <MethodologyAndPricing />
+            </Suspense>
           </>
         )}
       </main>
     </div>
   );
 }
+
