@@ -75,8 +75,44 @@ export default function App() {
 
   const [savedPublicId, setSavedPublicId] = useState(null);
   const [savedPublicUrl, setSavedPublicUrl] = useState(null);
+  const [loadBelowFold, setLoadBelowFold] = useState(false);
+  const belowFoldRef = useRef(null);
 
   const resultsRef = useRef(null);
+
+  useEffect(() => {
+    if (loadBelowFold) return;
+    const onHashOrNav = () => {
+      const hash = window.location.hash;
+      if (['#methodology', '#pricing-data', '#faq'].includes(hash)) {
+        setLoadBelowFold(true);
+        setTimeout(() => {
+          document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      }
+    };
+    onHashOrNav();
+    window.addEventListener('hashchange', onHashOrNav);
+    const el = belowFoldRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setLoadBelowFold(true);
+      return () => window.removeEventListener('hashchange', onHashOrNav);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setLoadBelowFold(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('hashchange', onHashOrNav);
+    };
+  }, [loadBelowFold]);
 
   useEffect(() => {
     try {
@@ -303,13 +339,18 @@ export default function App() {
               </div>
             )}
 
-            <Suspense fallback={null}>
-              <MethodologyAndPricing />
-            </Suspense>
+            <div ref={belowFoldRef}>
+              {loadBelowFold ? (
+                <Suspense fallback={null}>
+                  <MethodologyAndPricing />
+                </Suspense>
+              ) : null}
+            </div>
           </>
         )}
       </main>
     </div>
   );
 }
+
 

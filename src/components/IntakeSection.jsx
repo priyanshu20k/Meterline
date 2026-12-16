@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+﻿import { useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -16,10 +16,7 @@ import {
   TASK_TYPE_META,
   getModelsByProvider,
 } from '../lib/pricingCatalog.js';
-import {
-  MAX_PLAIN_ENGLISH_LENGTH,
-  parseUsageCsvToWorkloadLines,
-} from '../lib/intakeSchema.js';
+const MAX_PLAIN_ENGLISH_LENGTH = 1500;
 
 const EXAMPLE_PROMPTS = [
   {
@@ -121,8 +118,9 @@ export function IntakeSection({
     }
   };
 
-  const handleCsvText = (csvContent, sourceLabel) => {
+  const handleCsvText = async (csvContent, sourceLabel) => {
     setIntakeError(null);
+    const { parseUsageCsvToWorkloadLines } = await import('../lib/intakeSchema.js');
     const parsed = parseUsageCsvToWorkloadLines(csvContent);
     if (!parsed.ok) {
       setCsvFeedback(parsed.error);
@@ -223,7 +221,7 @@ export function IntakeSection({
     <section id="calculator" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
       <div className="max-w-3xl mb-10">
         <p className="text-sm font-medium text-emerald-800 mb-3">
-          TokenAudit by Meterline · Free LLM API Cost Optimizer
+          TokenAudit by Meterline Â· Free LLM API Cost Optimizer
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.1] text-balance mb-4">
           Find out what your LLM bill should actually cost.
@@ -359,7 +357,7 @@ export function IntakeSection({
               Import OpenAI / Anthropic Usage CSV
             </button>
             <span aria-hidden="true" className="text-slate-300">
-              ·
+              Â·
             </span>
             <button
               type="button"
@@ -370,7 +368,7 @@ export function IntakeSection({
             </button>
           </div>
           <span className="text-slate-500">
-            Parsed locally in your browser · Form auto-saves across reloads
+            Parsed locally in your browser Â· Form auto-saves across reloads
           </span>
         </div>
 
@@ -791,7 +789,7 @@ export function IntakeSection({
 
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="text-xs text-slate-500">
-            {lines.length} workload line{lines.length === 1 ? '' : 's'} configured · Deterministic
+            {lines.length} workload line{lines.length === 1 ? '' : 's'} configured Â· Deterministic
             cost engine across 19 models from 6 providers
           </div>
           <button
@@ -807,3 +805,4 @@ export function IntakeSection({
     </section>
   );
 }
+
