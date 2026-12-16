@@ -1,7 +1,7 @@
 ﻿import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Header } from './components/Header.jsx';
 import { IntakeSection } from './components/IntakeSection.jsx';
-import { calculateAuditReport } from './lib/costEngine.js';
+
 
 const ResultsView = lazy(() =>
   import('./components/ResultsView.jsx').then((m) => ({ default: m.ResultsView }))
@@ -72,6 +72,7 @@ export default function App() {
   const [lines, setLines] = useState(() => loadSavedLines());
   const [hasPendingReview, setHasPendingReview] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [engineMod, setEngineMod] = useState(null);
 
   const [savedPublicId, setSavedPublicId] = useState(null);
   const [savedPublicUrl, setSavedPublicUrl] = useState(null);
@@ -167,9 +168,9 @@ export default function App() {
   }, [sharedReportId]);
 
   const calculatedReport = useMemo(() => {
-    if (!showResults) return null;
-    return calculateAuditReport(lines);
-  }, [lines, showResults]);
+    if (!showResults || !engineMod) return null;
+    return engineMod.calculateAuditReport(lines);
+  }, [lines, showResults, engineMod]);
 
   const handleChangeLines = (nextLines) => {
     setLines(nextLines);
@@ -177,8 +178,12 @@ export default function App() {
     setSavedPublicUrl(null);
   };
 
-  const handleCalculate = () => {
+  const handleCalculate = async () => {
     setHasPendingReview(false);
+    if (!engineMod) {
+      const mod = await import('./lib/costEngine.js');
+      setEngineMod(mod);
+    }
     setShowResults(true);
     setTimeout(() => {
       resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -240,8 +245,12 @@ export default function App() {
     }
   };
 
-  const cloneSharedWorkload = () => {
+  const cloneSharedWorkload = async () => {
     if (!sharedReport) return;
+    if (!engineMod) {
+      const mod = await import('./lib/costEngine.js');
+      setEngineMod(mod);
+    }
     setLines(sharedReport.workloadLines);
     setHasPendingReview(false);
     setShowResults(true);
@@ -352,5 +361,7 @@ export default function App() {
     </div>
   );
 }
+
+
 
 

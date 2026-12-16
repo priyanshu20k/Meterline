@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -64,6 +64,12 @@ export function IntakeSection({
   const [isExtracting, setIsExtracting] = useState(false);
   const [intakeError, setIntakeError] = useState(null);
   const [csvFeedback, setCsvFeedback] = useState(null);
+  const [editorReady, setEditorReady] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setEditorReady(true), 0);
+    return () => clearTimeout(timer);
+  }, []);
   const fileInputRef = useRef(null);
   const manualFormRef = useRef(null);
 
@@ -286,12 +292,12 @@ export function IntakeSection({
               value={plainText}
               onChange={(e) => setPlainText(e.target.value)}
               placeholder='Example: "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
-              className="w-full rounded-lg border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-emerald-700 focus:outline-none transition-colors"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50/50 px-4 py-3 text-sm sm:text-base text-slate-900 placeholder:text-slate-600 focus:bg-white focus:border-emerald-700 focus:outline-none transition-colors"
             />
 
             <div className="mt-3 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
-                <span className="font-medium text-slate-500">Load example:</span>
+                <span className="font-medium text-slate-600">Load example:</span>
                 {EXAMPLE_PROMPTS.map((ex) => (
                   <button
                     key={ex.label}
@@ -308,7 +314,7 @@ export function IntakeSection({
               </div>
 
               <div className="flex items-center gap-4 shrink-0">
-                <span className="font-mono tabular-nums text-xs text-slate-500">
+                <span className="font-mono tabular-nums text-xs text-slate-600">
                   {plainText.length} / {MAX_PLAIN_ENGLISH_LENGTH}
                 </span>
                 <button
@@ -367,7 +373,7 @@ export function IntakeSection({
               Load sample CSV export
             </button>
           </div>
-          <span className="text-slate-500">
+          <span className="text-slate-600">
             Parsed locally in your browser Â· Form auto-saves across reloads
           </span>
         </div>
@@ -395,7 +401,7 @@ export function IntakeSection({
         )}
       </div>
 
-      <div
+      {editorReady && (<div
         ref={manualFormRef}
         className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8"
       >
@@ -462,7 +468,7 @@ export function IntakeSection({
               <div key={line.id} className="py-6 first:pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3 flex-1 min-w-[220px]">
-                    <span className="font-mono text-xs font-semibold text-slate-500">
+                    <span className="font-mono text-xs font-semibold text-slate-600">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <label htmlFor={`label-${line.id}`} className="sr-only">
@@ -477,7 +483,7 @@ export function IntakeSection({
                       className="font-display text-base font-semibold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-emerald-700 focus:outline-none py-0.5 w-full max-w-md"
                     />
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-slate-500">
+                  <div className="flex items-center gap-3 text-xs text-slate-600">
                     {activeModel && (
                       <span className="font-mono tabular-nums hidden sm:inline">
                         ${activeModel.inputPerMillion.toFixed(2)} in / $
@@ -498,7 +504,7 @@ export function IntakeSection({
                         type="button"
                         onClick={() => removeLine(line.id)}
                         title="Remove workload line"
-                        className="inline-flex items-center gap-1 text-slate-500 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 transition-colors"
+                        className="inline-flex items-center gap-1 text-slate-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         Remove
@@ -788,7 +794,7 @@ export function IntakeSection({
         </div>
 
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-slate-600">
             {lines.length} workload line{lines.length === 1 ? '' : 's'} configured Â· Deterministic
             cost engine across 19 models from 6 providers
           </div>
@@ -802,7 +808,10 @@ export function IntakeSection({
           </button>
         </div>
       </div>
+    )}
     </section>
   );
 }
+
+
 
