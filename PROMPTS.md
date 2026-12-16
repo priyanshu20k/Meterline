@@ -1,13 +1,18 @@
-LLM Intake Prompts & Schema
-Plain-English workload parsing (POST /api/intake in server/intake.js) is the only place in the app that calls an LLM. All pricing rates, quality tier lookups, and waterfall savings run deterministically in src/lib/costEngine.js.
-Model & Config
-Model: gemini-3.5-flash-lite (called server-side via @google/genai)
-Thinking config: ThinkingLevel.MINIMAL (keeps response times around 1 to 2 seconds)
-Output mode: responseMimeType: "application/json" with responseSchema (Type.OBJECT)
-Timeout: 15,000 ms (Promise.race)
-Validation: Every response is re-validated with Zod (src/lib/intakeSchema.js) and checked against MODEL_BY_ID before being sent to the browser.
-Full System Prompt
-Text
+# LLM Intake Prompts & Schema
+
+Plain-English workload parsing (`POST /api/intake` in `server/intake.js`) is the only place in the app that calls an LLM. All pricing rates, quality tier lookups, and waterfall savings run deterministically in `src/lib/costEngine.js`.
+
+## Model & Config
+
+- **Model:** `gemini-3.5-flash-lite` (called server-side via `@google/genai`)
+- **Thinking config:** `ThinkingLevel.MINIMAL` (keeps response times around 1 to 2 seconds)
+- **Output mode:** `responseMimeType: "application/json"` with `responseSchema` (`Type.OBJECT`)
+- **Timeout:** `15,000 ms` (`Promise.race`)
+- **Validation:** Every response is re-validated with Zod (`src/lib/intakeSchema.js`) and checked against `MODEL_BY_ID` before being sent to the browser.
+
+## Full System Prompt
+
+```text
 You are a workload parser for TokenAudit by Meterline.
 Turn the user's plain-English description of their LLM API usage into a strict JSON object with 1 to 8 workload lines.
 
@@ -33,13 +38,19 @@ Rules:
    - "good_enough" otherwise.
 8. Put every field you estimated inside "inferredFields" using these exact keys: ["modelId", "requestsPerMonth", "avgInputTokens", "avgOutputTokens", "taskType", "qualityRequirement", "repeatedPrefixShare", "batchableShare"].
 9. Return strictly valid JSON matching the schema.
-User Prompt Template
-Text
+```
+
+## User Prompt Template
+
+```text
 Extract structured LLM workload lines from this description:
 
 {{userDescription}}
-Output Schema (Zod)
-Js
+```
+
+## Output Schema (Zod)
+
+```js
 export const ExtractedWorkloadLineSchema = z.object({
   label: z.string().trim().min(1).max(80),
   provider: z.enum(['openai', 'anthropic', 'google', 'mistral', 'deepseek', 'groq']),
@@ -65,13 +76,18 @@ export const ExtractedWorkloadLineSchema = z.object({
   inferredFields: z.array(z.string().max(40)).max(12).default([]),
   inferenceNote: z.string().max(240).optional(),
 });
-Why It Is Written This Way
-Injecting MODEL_CATALOG dynamically: Keeps the prompt synced with the catalog so the parser outputs exact IDs like openai:gpt-4o instead of vague names like "GPT-4".
-Baseline token ranges per task: Without rough ranges, the same prompt produced anywhere from 150 to 15,000 input tokens across retries. Giving sensible defaults keeps estimates steady.
-Explicit inferredFields list: Lets the UI highlight every guessed number so users review assumptions before any cost math runs.
-Early Failure Cases and Fixes
-Test input that broke v1: "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."
-Problem 1 (unknown or blank model IDs): The first prompt only named the six providers, so the model returned "gpt-4-turbo" for the chat line and "" for the nightly tagging line because no model was mentioned there. Both failed the catalog check.
-Fix: Embedded the exact 19 catalog IDs in the system prompt, added alias examples ("GPT-4" -> "openai:gpt-4o"), and told it to default omitted models to "openai:gpt-4o" while adding "modelId" to inferredFields.
-Problem 2 (percentages instead of decimals): Early outputs returned repeatedPrefixShare: 65 and batchableShare: 100 instead of 0.65 and 1.0, failing Zod's <= 0.95 and <= 1.0 rules.
-Fix: Stated (0.0 to 0.95) and (0.0 to 1.0) in both the prompt and the schema descriptions, and added a regression test in tests/intakeValidation.test.js.
+```
+
+## Why It Is Written This Way
+
+1. **Injecting `MODEL_CATALOG` dynamically:** Keeps the prompt synced with the catalog so the parser outputs exact IDs like `openai:gpt-4o` instead of vague names like `"GPT-4"`.
+2. **Baseline token ranges per task:** Without rough ranges, the same prompt produced anywhere from `150` to `15,000` input tokens across retries. Giving sensible defaults keeps estimates steady.
+3. **Explicit `inferredFields` list:** Lets the UI highlight every guessed number so users review assumptions before any cost math runs.
+
+## Early Failure Cases and Fixes
+
+- **Test input that broke v1:** `"We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."`
+- **Problem 1 (unknown or blank model IDs):** The first prompt only named the six providers, so the model returned `"gpt-4-turbo"` for the chat line and `""` for the nightly tagging line because no model was mentioned there. Both failed the catalog check.
+  - **Fix:** Embedded the exact 19 catalog IDs in the system prompt, added alias examples (`"GPT-4" -> "openai:gpt-4o"`), and told it to default omitted models to `"openai:gpt-4o"` while adding `"modelId"` to `inferredFields`.
+- **Problem 2 (percentages instead of decimals):** Early outputs returned `repeatedPrefixShare: 65` and `batchableShare: 100` instead of `0.65` and `1.0`, failing Zod's `<= 0.95` and `<= 1.0` rules.
+  - **Fix:** Stated `(0.0 to 0.95)` and `(0.0 to 1.0)` in both the prompt and the schema descriptions, and added a regression test in `tests/intakeValidation.test.js`.

@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -64,12 +64,6 @@ export function IntakeSection({
   const [isExtracting, setIsExtracting] = useState(false);
   const [intakeError, setIntakeError] = useState(null);
   const [csvFeedback, setCsvFeedback] = useState(null);
-  const [editorReady, setEditorReady] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setEditorReady(true), 0);
-    return () => clearTimeout(timer);
-  }, []);
   const fileInputRef = useRef(null);
   const manualFormRef = useRef(null);
 
@@ -401,7 +395,7 @@ export function IntakeSection({
         )}
       </div>
 
-      {editorReady && (<div
+      <div
         ref={manualFormRef}
         className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8"
       >
@@ -808,10 +802,12 @@ export function IntakeSection({
           </button>
         </div>
       </div>
-    )}
+    
     </section>
   );
 }
+
+
 
 
 

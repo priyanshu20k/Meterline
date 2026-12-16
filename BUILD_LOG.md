@@ -49,3 +49,17 @@
 **Learned:** Express 5 requires named wildcard parameters (`/{*splat}`) instead of bare `*` routes, and Windows browsers reject navigating directly to `0.0.0.0` even when Node binds to `0.0.0.0`.
 **Stuck on:** Resolved initial `GEMINI_API_KEY` fallback and placeholder `DATABASE_URL` connection issues by separating local `.env` preview values from `.env.example`.
 **Tomorrow:** Add `.github/workflows/ci.yml` for automated lint and test checks, connect Postgres and Resend, deploy to Render, and run Lighthouse mobile audits.
+---
+
+## Day 5
+2026-12-16
+
+**Hours worked:** 4
+
+**Shipped today:** Added GitHub Actions CI (`.github/workflows/ci.yml`), deployed TokenAudit to Render at `https://meterline.onrender.com` with Neon Postgres and Resend email integration, optimized Lighthouse Mobile performance (deferred Google Fonts until post-load, split `ResultsView`, `MethodologyAndPricing`, `costEngine`, and Zod `intakeSchema` into lazy chunks, and added immutable caching for `/assets`), and completed the 12-file documentation suite.
+
+**Learned:** Synchronous Zod schema evaluation and Google Font swaps during initial load dominated mobile Total Blocking Time; deferring font injection until after `window.load` and splitting heavy parsers/charts into dynamic imports cut mobile TBT to `80 ms` and lifted Lighthouse Mobile Performance to `94` (`Accessibility: 93`, `Best Practices: 100`).
+
+**Stuck on:** Early code-splitting attempts triggered double-commit TBT spikes until `setTimeout(..., 0)` re-renders were removed and asset caching was tuned.
+
+**Next:** Complete live production smoke tests on `https://meterline.onrender.com` (Neon `/r/:id` persistence, `/api/og/:id.png` rendering, Resend email delivery) and record real interview notes in `CUSTOMER_CONVERSATIONS.md`.

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+﻿import 'dotenv/config';
 import crypto from 'crypto';
 import fs from 'fs';
 import http from 'http';
@@ -343,6 +343,7 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
+    app.use('/assets', express.static(path.resolve(process.cwd(), 'dist/assets'), { maxAge: '1y', immutable: true }));
     app.use(express.static(path.resolve(process.cwd(), 'dist'), { index: false }));
   }
 
