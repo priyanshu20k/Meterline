@@ -1,4 +1,4 @@
-﻿# TokenAudit by Meterline
+# TokenAudit by Meterline
 
 TokenAudit is a free LLM API cost calculator with no login wall. You can describe your AI workloads in plain English, upload an OpenAI or Anthropic usage CSV, or type the numbers in directly. It runs a deterministic cost breakdown across 19 models from 6 providers using five optimization levers: model right-sizing, prompt caching, 24-hour batch pricing, complexity routing, and Meterline's 20% committed-use discount.
 
@@ -9,11 +9,19 @@ TokenAudit is a free LLM API cost calculator with no login wall. You can describ
 
 ## Screenshots
 
-*(Replace these three placeholders with screenshots from the live URL before submitting)*
+### 1. Hero & Plain-English Workload Intake
+![Hero banner and plain-English workload intake](docs/screenshots/01-hero-intake.png)
 
-1. **Plain-English Intake and Review Form:** `docs/screenshots/01-intake-review.png`
-2. **Results Page (Headline Savings, Waterfall Chart, Model Comparison):** `docs/screenshots/02-results-breakdown.png`
-3. **Shareable Report URL and Open Graph Preview Card:** `docs/screenshots/03-share-og-card.png`
+### 2. Savings Summary & Sequential Lever Waterfall
+![Headline savings summary and sequential optimization lever waterfall](docs/screenshots/02-savings-waterfall.png)
+
+### 3. Shareable Public Audit (PII Stripped)
+![Public shared audit report for sample slug QzKpuu4If2](docs/screenshots/03-public-audit.png)
+
+### 4. Dynamic OpenGraph Preview Card
+![Generated OpenGraph preview card for shared report QzKpuu4If2](docs/screenshots/04-og-share-card.png)
+
+> Note: Screenshot 2 captures a separate sample audit run ($7,537/yr), while screenshots 3 and 4 show the live shared report `QzKpuu4If2` ($4,515/yr).
 
 ## Quick Start
 
