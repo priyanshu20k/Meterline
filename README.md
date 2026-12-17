@@ -5,7 +5,6 @@ TokenAudit is a free LLM API cost calculator with no login wall. You can describ
 ## Live Deployment
 
 - **Live URL:** https://meterline.onrender.com
-- **Demo Video:** *(Add your 2-minute walkthrough link here)*
 
 ## Screenshots
 
@@ -19,9 +18,9 @@ TokenAudit is a free LLM API cost calculator with no login wall. You can describ
 ![Public shared audit report for sample slug QzKpuu4If2](docs/screenshots/03-public-audit.png)
 
 ### 4. Dynamic OpenGraph Preview Card
-![Generated OpenGraph preview card for shared report QzKpuu4If2](docs/screenshots/04-og-share-card.png)
+![Generated OpenGraph preview card for shared report JCVZoF5HMS](docs/screenshots/04-og-share-card.png)
 
-> Note: Screenshot 2 captures a separate sample audit run ($7,537/yr), while screenshots 3 and 4 show the live shared report `QzKpuu4If2` ($4,515/yr).
+> Note: Screenshots 2, 3, and 4 were captured from separate sample audit runs (Screenshot 2: $7,537/yr; Screenshot 3: `QzKpuu4If2`, $4,515/yr; Screenshot 4: `JCVZoF5HMS`).
 
 ## Quick Start
 
