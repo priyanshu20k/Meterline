@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -221,7 +221,7 @@ export function IntakeSection({
     <section id="calculator" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
       <div className="max-w-3xl mb-10">
         <p className="text-sm font-medium text-emerald-800 mb-3">
-          TokenAudit by Meterline Â· Free LLM API Cost Optimizer
+          TokenAudit by Meterline · Free LLM API Cost Optimizer
         </p>
         <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.1] text-balance mb-4">
           Find out what your LLM bill should actually cost.
@@ -357,7 +357,7 @@ export function IntakeSection({
               Import OpenAI / Anthropic Usage CSV
             </button>
             <span aria-hidden="true" className="text-slate-300">
-              Â·
+              ·
             </span>
             <button
               type="button"
@@ -368,7 +368,7 @@ export function IntakeSection({
             </button>
           </div>
           <span className="text-slate-600">
-            Parsed locally in your browser Â· Form auto-saves across reloads
+            Parsed locally in your browser · Form auto-saves across reloads
           </span>
         </div>
 
@@ -789,7 +789,7 @@ export function IntakeSection({
 
         <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="text-xs text-slate-600">
-            {lines.length} workload line{lines.length === 1 ? '' : 's'} configured Â· Deterministic
+            {lines.length} workload line{lines.length === 1 ? '' : 's'} configured · Deterministic
             cost engine across 19 models from 6 providers
           </div>
           <button
