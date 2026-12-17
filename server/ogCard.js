@@ -26,7 +26,7 @@ export function renderReportOgSvg(report) {
 
   const currentMonthly = formatCurrency(r.currentMonthlySpend);
   const optimizedMonthly = formatCurrency(r.optimizedMonthlySpend);
-  const meterlineAnnual = formatCurrency(r.totalWithMeterlineAnnualSavings);
+  const meterlineMonthly = formatCurrency(r.optimizedMonthlySpend * 0.8);
 
   const topLever = [...r.levers]
     .filter((l) => l.key !== 'committed')
@@ -47,8 +47,7 @@ export function renderReportOgSvg(report) {
   <line x1="420" y1="448" x2="420" y2="594" stroke="#1E293B" stroke-width="1"/>
   <line x1="800" y1="448" x2="800" y2="594" stroke="#1E293B" stroke-width="1"/>
 
-  <text x="80" y="92" fill="#F8FAFC" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="28" font-weight="700">TokenAudit</text>
-  <text x="255" y="92" fill="#94A3B8" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="20" font-weight="400">by Meterline</text>
+  <text x="80" y="92" fill="#F8FAFC" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="28" font-weight="700">TokenAudit<tspan dx="12" fill="#94A3B8" font-size="20" font-weight="400">by Meterline</tspan></text>
   <text x="1120" y="92" text-anchor="end" fill="#94A3B8" font-family="DejaVu Sans Mono, monospace" font-size="18">Public LLM Cost Audit</text>
 
   <text x="80" y="205" fill="#94A3B8" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="22" font-weight="500">${escapeXml(isEfficient ? 'Audit Verdict' : 'Estimated Annual Self-Serve Savings')}</text>
@@ -63,7 +62,7 @@ export function renderReportOgSvg(report) {
   <text x="460" y="548" fill="#34D399" font-family="DejaVu Sans Mono, monospace" font-size="36" font-weight="700">${escapeXml(optimizedMonthly)}/mo</text>
 
   <text x="840" y="498" fill="#94A3B8" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="18">With Meterline (-20%)</text>
-  <text x="840" y="548" fill="#F8FAFC" font-family="DejaVu Sans Mono, monospace" font-size="36" font-weight="700">${escapeXml(meterlineAnnual)}/yr</text>
+  <text x="840" y="548" fill="#F8FAFC" font-family="DejaVu Sans Mono, monospace" font-size="36" font-weight="700">${escapeXml(meterlineMonthly)}/mo</text>
 </svg>`;
 }
 
@@ -73,8 +72,7 @@ export function renderDefaultOgSvg() {
   <rect width="1200" height="630" fill="#0F172A"/>
   <rect x="36" y="36" width="1128" height="558" rx="16" fill="#111C33" stroke="#1E293B" stroke-width="2"/>
   <line x1="36" y1="128" x2="1164" y2="128" stroke="#1E293B" stroke-width="1"/>
-  <text x="80" y="92" fill="#F8FAFC" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="28" font-weight="700">TokenAudit</text>
-  <text x="255" y="92" fill="#94A3B8" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="20">by Meterline</text>
+  <text x="80" y="92" fill="#F8FAFC" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="28" font-weight="700">TokenAudit<tspan dx="12" fill="#94A3B8" font-size="20" font-weight="400">by Meterline</tspan></text>
   <text x="80" y="250" fill="#F8FAFC" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="54" font-weight="700">Stop overpaying for frontier LLMs.</text>
   <text x="80" y="320" fill="#94A3B8" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="26">Check model downgrades, prompt caching, batch pricing, and routing</text>
   <text x="80" y="362" fill="#94A3B8" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="26">across OpenAI, Anthropic, Gemini, Mistral, DeepSeek, and Groq.</text>
